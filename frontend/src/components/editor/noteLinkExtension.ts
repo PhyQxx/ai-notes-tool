@@ -1,5 +1,6 @@
 import { Node, mergeAttributes } from '@tiptap/core';
 import Suggestion from '@tiptap/suggestion';
+import { PluginKey } from '@tiptap/pm/state';
 import noteLinkSuggestion from './noteLinkSuggestion';
 
 export const NoteLink = Node.create({
@@ -42,6 +43,7 @@ export const NoteLink = Node.create({
     return [
       Suggestion({
         editor: this.editor,
+        pluginKey: new PluginKey('noteLinkSuggestion'),
         ...this.options.suggestion,
       }),
     ];

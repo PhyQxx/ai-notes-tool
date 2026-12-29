@@ -165,4 +165,7 @@ onMounted(() => {
     margin-top: 16px;
   }
 }
+
+.trash-view .trash-header { flex-wrap: wrap; gap: 12px; } .trash-view :deep(.el-table) { border: 1px solid var(--el-border-color-light); border-radius: 8px; }
+
 </style>

@@ -181,17 +181,17 @@ function getGraphColors() {
   const isDark = document.documentElement.classList.contains('dark');
   return isDark
     ? {
-        linkEdge: '#7994FF',
+        linkEdge: '#5083FB',
         tagEdge: '#73d13d',
-        nodeFill: '#7994FF',
+        nodeFill: '#5083FB',
         nodeStroke: '#2A2A2A',
         text: '#FFFFFFD9',
         background: '#141414',
       }
     : {
-        linkEdge: '#5B7FFF',
+        linkEdge: '#3370FF',
         tagEdge: '#52c41a',
-        nodeFill: '#5B7FFF',
+        nodeFill: '#3370FF',
         nodeStroke: '#ffffff',
         text: '#1D2129',
         background: '#ffffff',
@@ -756,4 +756,7 @@ onBeforeUnmount(() => {
     }
   }
 }
+
+.graph-view .graph-header { flex-wrap: wrap; gap: 10px; } .graph-view .graph-container { border: 1px solid var(--el-border-color-light); }
+
 </style>

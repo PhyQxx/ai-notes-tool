@@ -1,7 +1,51 @@
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import vue from '@vitejs/plugin-vue';
 import { VitePWA } from 'vite-plugin-pwa';
-import { resolve } from 'path';
+import { resolve, join, extname, sep } from 'path';
+import { readdirSync, readFileSync, statSync, createReadStream } from 'node:fs';
+
+// Vditor dynamically loads locale, parser and diagram assets from its CDN path.
+// Serve the installed dependency locally in both development and production.
+function localVditorAssets(): Plugin {
+  const source = resolve(__dirname, 'node_modules/vditor/dist');
+  const prefix = '/vditor/dist/';
+  const assetDirs = ['js', 'css', 'images'];
+  const mime: Record<string, string> = {
+    '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml',
+    '.png': 'image/png', '.gif': 'image/gif', '.woff': 'font/woff',
+    '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.wasm': 'application/wasm',
+  };
+  return {
+    name: 'local-vditor-assets',
+    configureServer(server) {
+      server.middlewares.use((req, res, next) => {
+        const url = req.url?.split('?')[0] || '';
+        if (!url.startsWith(prefix)) return next();
+        try {
+          const path = decodeURIComponent(url.slice(prefix.length));
+          const file = resolve(source, path);
+          if (!assetDirs.includes(path.split('/')[0]) || !file.startsWith(source + sep) || !statSync(file).isFile()) return next();
+          res.setHeader('Content-Type', mime[extname(file)] || 'application/octet-stream');
+          createReadStream(file).pipe(res);
+        } catch {
+          next();
+        }
+      });
+    },
+    generateBundle() {
+      const emitDir = (dir: string) => {
+        for (const entry of readdirSync(join(source, dir), { withFileTypes: true })) {
+          const path = dir + '/' + entry.name;
+          if (entry.isDirectory()) emitDir(path);
+          else if (entry.isFile() && !path.endsWith('.map')) {
+            this.emitFile({ type: 'asset', fileName: 'vditor/dist/' + path, source: readFileSync(join(source, path)) });
+          }
+        }
+      };
+      assetDirs.forEach(emitDir);
+    },
+  };
+}
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
@@ -10,6 +54,7 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [
       vue(),
+      localVditorAssets(),
       VitePWA({
         registerType: 'autoUpdate',
         includeAssets: ['favicon.svg', 'icons.svg', 'vditor/**'],
@@ -17,7 +62,7 @@ export default defineConfig(({ mode }) => {
           name: 'AI笔记工具',
           short_name: 'AI笔记',
           description: '集成AI智能体的现代化Web笔记工具',
-          theme_color: '#8B5CF6',
+          theme_color: '#3370FF',
           icons: [
             {
               src: 'favicon.svg',
@@ -34,6 +79,7 @@ export default defineConfig(({ mode }) => {
         workbox: {
           maximumFileSizeToCacheInBytes: 5 * 1024 * 1024,
           globPatterns: ['**/*.{js,css,html,ico,png,svg}'],
+          globIgnores: ['vditor/dist/js/{abcjs,echarts,flowchart.js,graphviz,mathjax,mermaid,plantuml,smiles-drawer,wavedrom,markmap}/**'],
           runtimeCaching: [
             {
               urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,

@@ -106,7 +106,7 @@
               <el-avatar v-if="msg.role === 'user'" :size="36" :src="userAvatar">
                 {{ user?.nickname?.charAt(0) || 'U' }}
               </el-avatar>
-              <el-avatar v-else :size="36" :style="{ backgroundColor: '#8B5CF6' }">
+              <el-avatar v-else :size="36" :style="{ backgroundColor: 'var(--ai-purple)' }">
                 <el-icon><ChatDotRound /></el-icon>
               </el-avatar>
             </div>
@@ -134,7 +134,7 @@
           <!-- 流式输出 -->
           <div v-if="aiStore.isStreaming" class="message assistant streaming">
             <div class="message-avatar">
-              <el-avatar :size="36" :style="{ backgroundColor: '#8B5CF6' }">
+              <el-avatar :size="36" :style="{ backgroundColor: 'var(--ai-purple)' }">
                 <el-icon><ChatDotRound /></el-icon>
               </el-avatar>
             </div>
@@ -376,7 +376,7 @@ onMounted(async () => {
 <style scoped lang="scss">
 .ai-chat-view {
   display: flex;
-  height: 100vh;
+  height: 100%; min-height: 0;
   background-color: var(--el-bg-color-page);
 
   .sidebar {
@@ -635,7 +635,7 @@ onMounted(async () => {
               border-radius: var(--nt-radius-lg) var(--nt-radius-lg) var(--nt-radius-lg) var(--nt-radius-sm);
 
               :deep(pre) {
-                background-color: rgba(139, 92, 246, 0.1);
+                background-color: var(--brand-primary-bg);
                 border-radius: var(--nt-radius-md);
                 padding: 12px;
                 margin: 8px 0;
@@ -650,7 +650,7 @@ onMounted(async () => {
 
             &.streaming {
               .message-text {
-                background-color: rgba(139, 92, 246, 0.15);
+                background-color: rgba(51,112,255,0.15);
               }
             }
 
@@ -659,7 +659,7 @@ onMounted(async () => {
               gap: 8px;
               margin-top: 8px;
               padding-top: 8px;
-              border-top: 1px solid rgba(139, 92, 246, 0.1);
+              border-top: 1px solid var(--brand-primary-bg);
 
               .el-button {
                 padding: 0;
@@ -687,7 +687,7 @@ onMounted(async () => {
         font-size: 14px;
 
         &:focus {
-          box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.15) !important;
+          box-shadow: 0 0 0 3px rgba(51,112,255,0.15) !important;
         }
       }
 
@@ -710,4 +710,8 @@ onMounted(async () => {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
 }
+
+.ai-chat-view { min-width: 0; .sidebar { background: var(--bg-sidebar); border-right: 1px solid var(--el-border-color-light); } .chat-area { min-width: 0; min-height: 0; background: var(--bg-card); .chat-header { flex-wrap: wrap; gap: 12px; } .messages-container { min-height: 0; } } }
+@media (max-width: 768px) { .ai-chat-view { flex-direction: column; .sidebar { width: 100%; max-height: 180px; min-height: 80px; overflow-y: auto; border-right: 0; border-bottom: 1px solid var(--el-border-color-light); } .chat-area .chat-header { padding: 12px; } .chat-area .messages-container { padding: 12px; } } }
+
 </style>

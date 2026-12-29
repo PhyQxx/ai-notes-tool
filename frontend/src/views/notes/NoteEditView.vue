@@ -10,38 +10,29 @@
         </el-breadcrumb>
       </div>
 
-      <div class="header-center">
-        <el-input
-          v-model="noteTitle"
-          placeholder="输入笔记标题"
-          size="large"
-          class="title-input"
-        />
+      <div class="header-right">
         <el-tag v-if="saveStatus" :type="saveStatus.type" size="small">
           {{ saveStatus.text }}
         </el-tag>
-      </div>
-
-      <div class="header-right">
-        <el-button @click="handleToggleFavorite">
+        <el-button aria-label="收藏笔记" @click="handleToggleFavorite">
           <el-icon :color="currentNote?.isFavorite ? '#f56c6c' : ''">
             <Star />
           </el-icon>
         </el-button>
-        <el-button @click="handleToggleTop">
+        <el-button aria-label="置顶笔记" @click="handleToggleTop">
           <el-icon :color="currentNote?.isTop ? 'var(--brand-primary)' : ''">
             <Top />
           </el-icon>
         </el-button>
-        <el-button class="ai-assistant-btn" @click="showAIAssistant = true">
+        <el-button :disabled="!editorReady" class="ai-assistant-btn" :aria-expanded="showAIAssistant" @click="showAIAssistant = !showAIAssistant">
           <el-icon><ChatDotRound /></el-icon>
           AI助手
         </el-button>
-        <el-button @click="openShareDialog">
+        <el-button type="primary" @click="openShareDialog">
           <el-icon><Share /></el-icon>
           分享
         </el-button>
-        <el-button type="primary" @click="handleSave">保存</el-button>
+        <el-button :disabled="!editorReady" @click="handleSave">保存</el-button>
         <el-dropdown trigger="click">
           <el-button>
             <el-icon><MoreFilled /></el-icon>
@@ -70,61 +61,76 @@
       </div>
     </div>
 
-    <div class="editor-toolbar">
-      <el-radio-group v-model="editorMode" size="small" @change="handleEditorModeChange">
-        <el-radio-button label="markdown">Markdown</el-radio-button>
-        <el-radio-button label="richtext">富文本</el-radio-button>
-      </el-radio-group>
-      <div class="toolbar-divider" />
-      <CollabIndicator />
-      <el-tag
-        v-for="tag in noteTags"
-        :key="tag"
-        closable
-        @close="handleRemoveTag(tag)"
-      >
-        {{ tag }}
-      </el-tag>
-      <el-input
-        v-if="inputVisible"
-        ref="tagInputRef"
-        v-model="inputValue"
-        size="small"
-        style="width: 100px"
-        @keyup.enter="handleAddTag"
-        @blur="handleAddTag"
-      />
-      <el-button v-else size="small" @click="showInput">
-        <el-icon><Plus /></el-icon>
-        添加标签
-      </el-button>
-
-      <el-tooltip content="AI 智能建议标签" placement="top">
-        <el-button 
-          size="small" 
-          type="primary" 
-          plain 
-          circle 
-          :loading="suggestingTags"
-          @click="handleSuggestTags"
-          style="margin-left: 8px"
-        >
-          <el-icon><MagicStick /></el-icon>
-        </el-button>
-      </el-tooltip>
-      <VoiceInput @transcript="handleVoiceTranscript" />
-    </div>
-
     <div class="editor-main">
       <div class="editor-container">
+        <div class="document-meta">
+          <div class="document-title">
+            <el-input
+              v-model="noteTitle"
+              placeholder="输入笔记标题"
+              size="large"
+              class="title-input"
+            />
+
+          </div>
+
+        <div class="editor-toolbar">
+          <span v-if="currentNote?.updatedAt" class="document-date"><el-icon><Calendar /></el-icon> {{ currentNote.updatedAt.slice(0, 10) }}</span>
+          <el-radio-group v-model="editorMode" size="small" @change="handleEditorModeChange">
+            <el-radio-button value="markdown">Markdown</el-radio-button>
+            <el-radio-button value="richtext">富文本</el-radio-button>
+          </el-radio-group>
+          <div class="toolbar-divider" />
+          <CollabIndicator />
+          <el-tag
+            v-for="tag in noteTags"
+            :key="tag"
+            closable
+            @close="handleRemoveTag(tag)"
+          >
+            {{ tag }}
+          </el-tag>
+          <el-input
+            v-if="inputVisible"
+            ref="tagInputRef"
+            v-model="inputValue"
+            size="small"
+            style="width: 100px"
+            @keyup.enter="handleAddTag"
+            @blur="handleAddTag"
+          />
+          <el-button v-else size="small" @click="showInput">
+            <el-icon><Plus /></el-icon>
+            添加标签
+          </el-button>
+
+          <el-tooltip content="AI 智能建议标签" placement="top">
+            <el-button
+              size="small"
+              type="primary"
+              plain
+              circle
+              :loading="suggestingTags"
+              @click="handleSuggestTags"
+              style="margin-left: 8px"
+            >
+              <el-icon><MagicStick /></el-icon>
+            </el-button>
+          </el-tooltip>
+          <VoiceInput @transcript="handleVoiceTranscript" />
+        </div>
+
+        </div>
         <!-- 笔记属性面板 -->
         <NotePropertyPanel
           v-model="customAttributes"
           @change="handleAutoSave"
         />
 
-        <MarkdownEditor
-          v-if="editorMode === 'markdown'"
+        <div class="document-editor-host" v-loading="!editorReady && !editorLoadFailed">
+          <el-empty v-if="editorLoadFailed" description="笔记加载失败，请返回列表重试" />
+          <MarkdownEditor
+          v-else-if="editorReady && editorMode === 'markdown'"
           v-model="noteContent"
           :height="editorHeight"
           :note-id="noteId"
@@ -132,11 +138,12 @@
         />
 
         <RichTextEditor
-          v-else
+          v-else-if="editorReady"
           v-model="noteContent"
           :height="editorHeight"
           :note-id="noteId"
         />
+        </div>
       </div>
 
       <!-- 反向链接侧边栏 -->
@@ -162,14 +169,15 @@
           </div>
         </div>
       </div>
-    </div>
-
     <!-- AI助手侧边面板 -->
     <AIAssistant
       v-model:visible="showAIAssistant"
       :note-id="noteId"
+      :note-content="noteContent"
       @insert="handleInsertContent"
     />
+
+    </div>
 
     <!-- 版本历史面板 -->
     <VersionPanel
@@ -307,20 +315,26 @@ import {
   MagicStick
 } from '@element-plus/icons-vue';
 import { suggestTags } from '@/api/ai';
+import { getSpaceDetail } from '@/api/space';
+import { getFolderTree } from '@/api/folder';
+import { getBacklinks, searchTitles, type NoteLink } from '@/api/noteLink';
+import { offlineDB, type Draft } from '@/utils/db';
 
 const route = useRoute();
 const router = useRouter();
 const noteStore = useNoteStore();
 
 const noteId = computed(() => parseInt(route.params.id as string));
-const currentNote = computed(() => noteStore.currentNote);
+const currentNote = computed(() => noteStore.currentNote?.id === noteId.value ? noteStore.currentNote : null);
 
 const noteTitle = ref('');
 const noteContent = ref('');
 const noteTags = ref<string[]>([]);
 const customAttributes = ref<Record<string, any>>({});
 const saveStatus = ref<{ type: string; text: string } | null>(null);
-const editorHeight = ref('calc(100vh - 180px)');
+const editorHeight = '100%';
+const editorReady = ref(false);
+const editorLoadFailed = ref(false);
 
 const inputVisible = ref(false);
 const inputValue = ref('');
@@ -500,6 +514,7 @@ const handleToggleTop = async () => {
 };
 
 const handleSave = async () => {
+  if (!editorReady.value) return;
   try {
     await saveNote();
     clearDraft();
@@ -547,6 +562,7 @@ const handleSuggestTags = async () => {
 };
 
 const handleAutoSave = () => {
+  if (!editorReady.value) return;
   // 防抖自动保存
   if (saveTimer) {
     clearTimeout(saveTimer);
@@ -794,6 +810,7 @@ onMounted(async () => {
         noteTitle.value = currentNote.value.title;
         noteContent.value = currentNote.value.content;
         noteTags.value = currentNote.value.tags || [];
+        customAttributes.value = { ...(currentNote.value.customAttributes || {}) };
         editorMode.value = (currentNote.value.contentType as 'markdown' | 'richtext') || 'markdown';
         
         // 保存到最近查看
@@ -814,20 +831,23 @@ onMounted(async () => {
         lastSavedDraftContent.value = noteContent.value;
       }
     } catch (error) {
+      editorLoadFailed.value = true;
       console.error('加载笔记失败:', error);
       ElMessage.error('加载笔记失败');
     }
     // 检查草稿恢复
-    await checkDraftRecovery();
+    try { await checkDraftRecovery(); } catch (error) { console.warn('无法读取本地草稿', error); }
     // 加入 WebSocket 笔记协作房间
     wsClient.joinNote(noteId.value);
   } else {
     // 新建笔记
     editorMode.value = 'markdown';
-    await checkDraftRecovery();
+    try { await checkDraftRecovery(); } catch (error) { console.warn('无法读取本地草稿', error); }
   }
-  // 启动草稿自动保存
-  startAutoSaveDraft();
+  // 初始数据完整装载后再启动编辑、自动保存。
+  await nextTick();
+  editorReady.value = !editorLoadFailed.value;
+  if (editorReady.value) startAutoSaveDraft();
 });
 
 onBeforeUnmount(() => {
@@ -836,6 +856,8 @@ onBeforeUnmount(() => {
   }
   stopAutoSaveDraft();
   window.removeEventListener('note:save', onNoteSave);
+  window.removeEventListener('online', handleOnline);
+  window.removeEventListener('offline', handleOffline);
   if (noteId.value && noteId.value !== 0) {
     wsClient.leaveNote(noteId.value);
   }
@@ -1043,4 +1065,43 @@ onBeforeUnmount(() => {
     color: var(--ai-purple);
   }
 }
+
+/* 文档编辑工作区：标题、属性、正文层级清晰，AI 侧栏不遮盖正文。 */
+.note-edit-view {
+  height: 100%;
+  min-height: 0;
+  background: var(--bg-card);
+  .editor-header {
+    min-height: 52px; flex-shrink: 0; padding: 10px 20px; gap: 12px;
+    border-color: var(--el-border-color-light);
+    flex-wrap: wrap;
+    .header-left { flex: 1 1 200px; min-width: 0; overflow: hidden; }
+    .note-breadcrumb { display: flex; flex-wrap: wrap; gap: 4px 0; line-height: 1.55; }
+    .header-right { max-width: 100%; flex-wrap: wrap; gap: 6px; }
+    .header-right :deep(.el-button + .el-button) { margin-left: 0; }
+    .header-right :deep(.el-button) { border-color: var(--el-border-color-light); }
+  }
+  .editor-main {
+    min-height: 0; min-width: 0; align-items: stretch;
+    .editor-container { min-width: 0; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 0; }
+    .document-meta { padding: 24px 32px 4px; flex-shrink: 0; }
+    .document-title .title-input { width: 100%; :deep(.el-input__wrapper) { box-shadow: none; padding: 0; background: transparent; } :deep(.el-input__inner) { height: 52px; font-size: 32px; line-height: 1.3; font-weight: 720; color: var(--text-strong); } }
+    .document-date { display: inline-flex; gap: 4px; align-items: center; font-size: 13px; color: var(--text-secondary); }
+    .editor-toolbar { background: transparent; padding: 12px 0 8px; border: 0; flex-wrap: wrap; }
+    :deep(.note-property-panel) { margin: 0 32px 12px; padding: 8px 0; border: 0; border-top: 1px solid var(--el-border-color-light); border-radius: 0; flex-shrink: 0; }
+    .document-editor-host { min-width: 0; flex: 1 0 320px; min-height: 320px; position: relative; border-top: 1px solid var(--el-border-color-light); }
+    .backlinks-sidebar { flex: 0 0 280px; }
+  }
+  .ai-assistant-btn { background: var(--brand-primary-bg) !important; color: var(--brand-primary) !important; border-color: var(--brand-primary-border) !important; .el-icon { color: inherit; } }
+}
+@media (max-width: 768px) {
+  .note-edit-view .editor-header { padding: 8px 12px; }
+  .note-edit-view .editor-main {
+    .document-meta { padding: 16px 16px 0; }
+    .document-title .title-input :deep(.el-input__inner) { font-size: 26px; }
+    :deep(.note-property-panel) { margin-inline: 16px; }
+    .backlinks-sidebar { position: absolute; right: 0; top: 0; bottom: 0; z-index: 4; width: min(300px, 100%); }
+  }
+}
+
 </style>

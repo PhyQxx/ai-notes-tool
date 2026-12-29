@@ -177,7 +177,7 @@ onMounted(loadCanvasData);
   height: calc(100vh - 120px);
   display: flex;
   flex-direction: column;
-  margin: -24px; // Offset layout padding
+  margin: 0; // 工作区已取消外层内边距
 
   .canvas-toolbar {
     height: 50px;
@@ -270,4 +270,7 @@ onMounted(loadCanvasData);
 }
 
 .mb-4 { margin-bottom: 16px; }
+
+.canvas-view { height: 100%; min-height: 0; .canvas-toolbar { height: auto; min-height: 52px; flex-wrap: wrap; gap: 8px; padding-block: 8px; } }
+
 </style>

@@ -129,4 +129,7 @@ onMounted(() => loadNote());
   :deep(code) { background: #f5f5f5; padding: 2px 6px; border-radius: 4px; font-size: 14px; }
   :deep(.wikilink) { color: #409eff; cursor: pointer; }
 }
+
+.shared-note-view { background: var(--bg-card); color: var(--text-primary); } .note-header .note-date { color: var(--text-secondary); } .note-body :deep(code) { background: var(--bg-hover); }
+
 </style>

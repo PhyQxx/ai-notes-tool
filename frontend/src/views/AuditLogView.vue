@@ -152,4 +152,7 @@ onMounted(() => search(1))
 }
 
 .pagination-wrap { display: flex; justify-content: flex-end; margin-top: 16px; }
+
+.audit-log-view { padding: 0; } .audit-log-view :deep(.el-table) { border: 1px solid var(--el-border-color-light); border-radius: 8px; }
+
 </style>

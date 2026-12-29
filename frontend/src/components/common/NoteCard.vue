@@ -8,7 +8,7 @@
 
     <!-- 摘要 -->
     <p class="note-preview" v-if="note.contentPreview" v-html="note.contentPreview"></p>
-    <p v-else class="note-preview">{{ (note.content || '').substring(0, 100) }}...</p>
+    <p v-else class="note-preview">{{ notePreview(note.content) }}</p>
 
     <!-- 标签 -->
     <div class="note-tags" v-if="note.tags && note.tags.length > 0">
@@ -31,6 +31,7 @@
 </template>
 
 <script setup lang="ts">
+import { notePreview } from '@/utils/notePreview';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
 import 'dayjs/locale/zh-cn';
@@ -164,4 +165,7 @@ const formatDate = (date: string) => {
     }
   }
 }
+
+.note-card { border: 1px solid var(--el-border-color-light); border-radius: 8px; box-shadow: none; &:hover { border-color: var(--brand-primary-border); box-shadow: none; transform: none; } }
+
 </style>

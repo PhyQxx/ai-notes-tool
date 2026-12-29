@@ -1,9 +1,11 @@
 <template>
   <div class="notes-view" ref="scrollContainer" @scroll="handleScroll">
+    <div class="notes-heading">
+      <div><h2>{{ mode === 'recent' ? '最近编辑' : mode === 'favorites' ? '收藏笔记' : '全部笔记' }}</h2><p>管理、筛选和组织你的知识内容</p></div>
+      <el-button type="primary" @click="router.push('/notes/new')"><el-icon><Plus /></el-icon> 新建笔记</el-button>
+    </div>
     <div class="toolbar">
       <div class="toolbar-left">
-        <h3 v-if="mode === 'recent'" class="mode-title">最近编辑</h3>
-        <h3 v-else-if="mode === 'favorites'" class="mode-title">收藏笔记</h3>
 
         <el-select v-model="folderFilter" placeholder="文件夹" style="width: 150px" clearable @change="handleFilter">
           <el-option label="全部" :value="0" />
@@ -22,13 +24,13 @@
         </el-select>
 
         <el-radio-group v-model="viewMode" size="small">
-          <el-radio-button label="grid">
+          <el-radio-button value="grid">
             <el-icon><Grid /></el-icon>
           </el-radio-button>
-          <el-radio-button label="table">
+          <el-radio-button value="table">
             <el-icon><Memo /></el-icon>
           </el-radio-button>
-          <el-radio-button label="kanban">
+          <el-radio-button value="kanban">
             <el-icon><DataBoard /></el-icon>
           </el-radio-button>
         </el-radio-group>
@@ -701,4 +703,10 @@ onMounted(async () => {
     transform: translateY(0);
   }
 }
+
+.notes-view .notes-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; h2 { color: var(--text-strong); font-size: 24px; } p { color: var(--text-secondary); margin-top: 4px; } }
+.notes-view .toolbar { padding: 12px; background: var(--bg-card); border: 1px solid var(--el-border-color-light); border-radius: 8px; }
+.notes-view .note-grid { gap: 12px; }
+@media (max-width: 640px) { .notes-view .note-grid { grid-template-columns: 1fr; } .notes-view .notes-heading h2 { font-size: 20px; } }
+
 </style>

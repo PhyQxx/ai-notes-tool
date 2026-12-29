@@ -3,8 +3,8 @@
     <!-- Mobile sidebar overlay -->
     <div v-if="sidebarVisible" class="sidebar-overlay" @click="sidebarVisible = false" />
     <el-aside :width="isCollapse ? '64px' : '240px'" :class="['sidebar', { 'sidebar-visible': sidebarVisible }]">
-      <div class="logo" @click="router.push('/')" style="cursor:pointer;">
-        <span class="logo-icon">📝</span>
+      <div class="logo" role="button" tabindex="0" @keydown.enter="router.push('/')" @click="router.push('/')">
+        <span class="logo-icon"><el-icon><Document /></el-icon></span>
         <span v-if="!isCollapse" class="logo-text">AI Notes</span>
       </div>
 
@@ -13,19 +13,15 @@
         <span v-if="!isCollapse">{{ t('nav.newNote') }}</span>
       </el-button>
 
-      <div class="folder-section">
-        <div class="section-title">
-          <span>{{ t('nav.folders') }}</span>
-          <el-button v-if="!isCollapse" text circle size="small" class="add-folder-btn" @click="handleCreateRootFolder">
-            <el-icon><Plus /></el-icon>
-          </el-button>
-        </div>
-        <FolderTree ref="folderTreeRef" :is-collapse="isCollapse" />
-      </div>
-
       <div class="menu-section">
         <div class="menu-group">
-          <div class="menu-group-label">导航</div>
+          <div class="menu-group-label">工作台</div>
+          <div class="menu-item" :class="{ active: isActiveMenu('/') }" role="button" tabindex="0" @click="router.push('/')" @keydown.enter="router.push('/')">
+            <el-icon><House /></el-icon><span v-if="!isCollapse">首页</span>
+          </div>
+          <div class="menu-item" :class="{ active: isActiveMenu('/notes') }" role="button" tabindex="0" @click="router.push('/notes')" @keydown.enter="router.push('/notes')">
+            <el-icon><Document /></el-icon><span v-if="!isCollapse">全部笔记</span>
+          </div>
           <div
             class="menu-item"
             :class="{ active: isActiveMenu('/notes/recent') }"
@@ -77,7 +73,7 @@
             <span v-if="!isCollapse">知识画布</span>
           </div>
         </div>
-        <div class="menu-group">
+        <div class="menu-group management-group">
           <div class="menu-group-label">管理</div>
           <div
             class="menu-item"
@@ -98,9 +94,19 @@
         </div>
       </div>
 
+      <div class="folder-section">
+        <div class="section-title">
+          <span>{{ t('nav.folders') }}</span>
+          <el-button v-if="!isCollapse" text circle size="small" class="add-folder-btn" @click="handleCreateRootFolder">
+            <el-icon><Plus /></el-icon>
+          </el-button>
+        </div>
+        <FolderTree ref="folderTreeRef" :is-collapse="isCollapse" />
+      </div>
+
       <div class="sidebar-footer">
         <LanguageSwitch />
-        <el-button text @click="toggleCollapse">
+        <el-button text aria-label="收起或展开导航" @click="toggleCollapse">
           <el-icon>
             <Fold v-if="!isCollapse" />
             <Expand v-else />
@@ -113,9 +119,10 @@
       <el-header class="header">
         <div class="header-left">
           <!-- Mobile hamburger -->
-          <el-button v-if="showMobileMenu" text class="hamburger-btn" @click="sidebarVisible = !sidebarVisible">
+          <el-button v-if="showMobileMenu" text class="hamburger-btn" aria-label="打开导航" @click="sidebarVisible = !sidebarVisible">
             <el-icon :size="20"><Expand /></el-icon>
           </el-button>
+          <div class="page-context">{{ pageTitle }}</div>
           <el-popover
             placement="bottom-start"
             :width="400"
@@ -135,6 +142,7 @@
                 <template #prefix>
                   <el-icon><Search /></el-icon>
                 </template>
+                  <template #suffix><kbd class="search-shortcut">⌘ K</kbd></template>
               </el-input>
             </template>
             <div class="search-history">
@@ -193,7 +201,7 @@
         </div>
       </el-header>
 
-      <el-main class="main-content">
+      <el-main :class="['main-content', { 'workspace-content': isWorkspace }]">
         <router-view />
       </el-main>
     </el-container>
@@ -216,11 +224,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, nextTick, computed } from 'vue';
+import { ref, onMounted, onBeforeUnmount, nextTick, computed, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { useI18n } from 'vue-i18n';
 import { ElMessageBox } from 'element-plus';
-import { Fold, Expand, Search, Plus, Setting, SwitchButton, ChatDotRound, FolderOpened, Clock, Star, Moon, Sunny, Delete, Share, Memo } from '@element-plus/icons-vue';
+import { Fold, Expand, Search, Plus, Setting, SwitchButton, ChatDotRound, FolderOpened, Clock, Star, Moon, Sunny, Delete, Share, Memo, House, Document } from '@element-plus/icons-vue';
 import { useAuthStore } from '@/stores/auth';
 import { useNoteStore } from '@/stores/note';
 import { useNotificationStore } from '@/stores/notification';
@@ -238,28 +246,38 @@ const authStore = useAuthStore();
 const noteStore = useNoteStore();
 const themeStore = useThemeStore();
 
-const isCollapse = ref(false);
+const manualCollapse = ref(false);
+const narrowDesktop = ref(false);
+const isCollapse = computed(() => !showMobileMenu.value && (manualCollapse.value || narrowDesktop.value));
+const isWorkspace = computed(() => ['NoteEdit', 'AIChat', 'CanvasDetail'].includes(String(router.currentRoute.value.name)));
+const pageNames: Record<string, string> = { Home: '工作台', Notes: '全部笔记', NotesRecent: '最近编辑', NotesFavorites: '收藏笔记', NoteEdit: '笔记编辑', AIChat: 'AI 助手', Spaces: '团队空间', SpaceDetail: '团队空间', Settings: '设置', Notifications: '消息通知', Trash: '回收站', Graph: '知识图谱', CanvasList: '知识画布', CanvasDetail: '知识画布', AuditLogs: '操作日志' };
+const pageTitle = computed(() => pageNames[String(router.currentRoute.value.name)] || 'AI 笔记');
 const sidebarVisible = ref(false);
 const showMobileMenu = ref(false);
 
 const checkMobile = () => {
   showMobileMenu.value = window.innerWidth <= 768;
+  narrowDesktop.value = window.innerWidth > 768 && window.innerWidth <= 1024;
+  if (!showMobileMenu.value) sidebarVisible.value = false;
 };
 
 const searchKeyword = ref('');
 const searchHistory = ref<string[]>([]);
 const searchHistoryVisible = ref(false);
-const user = authStore.user;
-const defaultAvatar = 'https://cube.elemecdn.com/3/7c/3ea6beec64369c2642b92c6726f1epng.png';
+const user = computed(() => authStore.user);
+const defaultAvatar = '';
 
 const folderTreeRef = ref<any>(null);
+
+watch(() => router.currentRoute.value.fullPath, () => { sidebarVisible.value = false; });
 
 const handleCreateRootFolder = () => {
   folderTreeRef.value?.handleCreateRoot();
 };
 
 const toggleCollapse = () => {
-  isCollapse.value = !isCollapse.value;
+  if (showMobileMenu.value) sidebarVisible.value = false;
+  else if (!narrowDesktop.value) manualCollapse.value = !manualCollapse.value;
 };
 
 const cycleThemeMode = () => {
@@ -605,7 +623,7 @@ const handleCommandSelect = (item: any) => {
           width: 100%;
 
           :deep(.el-input__wrapper) {
-            border-radius: var(--radius-full) !important;
+            border-radius: var(--radius-md) !important;
           }
 
           :deep(.el-input__inner) {
@@ -754,63 +772,51 @@ const handleCommandSelect = (item: any) => {
   }
 }
 
-// Responsive: lg - sidebar collapses
-@media (max-width: 1024px) {
-  .default-layout .sidebar {
-    width: 64px !important;
-
-    .logo .logo-text,
-    .folder-section .section-title,
-    .menu-group-label,
-    .menu-item span {
-      display: none;
+/* 飞书式工作台：稳定顶栏、浅色导航与独立的页面滚动。 */
+.default-layout {
+  height: 100dvh;
+  min-width: 0;
+  .sidebar {
+    background: var(--bg-sidebar);
+    border-color: var(--el-border-color-light);
+    .logo {
+      height: var(--workspace-header-height);
+      gap: 10px;
+      .logo-icon { background: var(--brand-primary); color: white; border-radius: 9px; font-size: 19px; }
+      .logo-text { color: var(--text-strong); font-size: 18px; }
     }
-
-    .new-note-btn span {
-      display: none;
+    .new-note-btn { height: 40px; margin: 16px 12px 10px; width: calc(100% - 24px); justify-content: flex-start; padding-left: 16px; font-weight: 600; }
+    .menu-section { padding: 4px 10px 10px; border-top: 0; }
+    .menu-item, .sidebar-ai { min-height: 38px; color: var(--text-regular); border-radius: 6px; &.active { background: var(--brand-primary-bg); color: var(--brand-primary); &::before { display: none; } } }
+    .menu-group-label { padding: 8px 12px 5px; color: var(--text-secondary); }
+    .folder-section { padding: 10px 12px; border-top: 1px solid var(--el-border-color-light); min-height: 60px; }
+    .sidebar-footer { justify-content: space-between; padding: 0 12px; }
+  }
+  .main-container {
+    min-width: 0;
+    .header {
+      height: var(--workspace-header-height);
+      flex-shrink: 0;
+      padding: 0 20px;
+      border-color: var(--el-border-color-light);
+      .header-left { min-width: 0; gap: 20px; }
+      .page-context { font-weight: 600; white-space: nowrap; color: var(--text-strong); }
+      .search-input { max-width: 340px; :deep(.el-input__wrapper) { border-radius: 6px !important; background: var(--bg-page); } }
+      .search-shortcut { font: inherit; font-size: 12px; color: var(--text-secondary); background: var(--bg-card); padding: 1px 5px; border: 1px solid var(--el-border-color-light); border-radius: 4px; white-space: nowrap; }
     }
+    .main-content { min-width: 0; min-height: 0; padding: 24px 28px; }
+    .workspace-content { padding: 0; background: var(--bg-card); overflow: hidden; }
   }
 }
-
-// Responsive: md - sidebar hidden, hamburger
+@media (min-width: 769px) {
+  .default-layout .sidebar[style*="64px"] { .new-note-btn { justify-content: center; padding: 0; } .folder-section { padding-inline: 6px; } .menu-section { padding-inline: 8px; } .menu-item, .sidebar-ai { justify-content: center; padding-inline: 0; } .menu-group-label { display: none; } .sidebar-footer { padding: 0; justify-content: center; flex-wrap: wrap; } }
+}
 @media (max-width: 768px) {
   .default-layout {
-    .sidebar-overlay {
-      display: block;
-      position: fixed;
-      inset: 0;
-      background: var(--bg-overlay);
-      z-index: 1000;
-    }
-
-    .sidebar {
-      position: fixed !important;
-      z-index: 1001;
-      height: 100vh;
-      left: 0;
-      top: 0;
-      transform: translateX(-100%);
-      transition: transform var(--duration-normal) var(--ease-default);
-
-      &.sidebar-visible {
-        transform: translateX(0);
-      }
-    }
-
-    .main-container .header {
-      .header-left .hamburger-btn {
-        display: flex;
-      }
-    }
-  }
-}
-
-// Responsive: sm - command palette fullscreen
-@media (max-width: 640px) {
-  .default-layout .command-palette {
-    width: 100% !important;
-    margin: 0;
-    top: 0 !important;
+    .sidebar-overlay { display: block; position: fixed; inset: 0; background: var(--bg-overlay); z-index: 1000; }
+    .sidebar { position: fixed; z-index: 1001; height: 100dvh; left: 0; top: 0; width: 240px !important; transform: translateX(-100%); transition: transform var(--duration-normal); &.sidebar-visible { transform: translateX(0); } }
+    .main-container .header { padding: 0 10px; .header-left { gap: 8px; .hamburger-btn { display: flex; } .page-context { display: none; } } .search-shortcut, .header-right .username { display: none; } }
+    .main-container .main-content:not(.workspace-content) { padding: 16px 12px; }
   }
 }
 </style>

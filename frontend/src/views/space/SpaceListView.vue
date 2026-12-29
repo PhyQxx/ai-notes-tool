@@ -346,4 +346,7 @@ onMounted(async () => {
     }
   }
 }
+
+.space-list-view .space-card { border: 1px solid var(--el-border-color-light); border-radius: 8px; &:hover { box-shadow: none; border-color: var(--brand-primary-border); transform: none; } }
+
 </style>

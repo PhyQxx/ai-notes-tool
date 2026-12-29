@@ -166,4 +166,7 @@ const handleChange = () => {
     }
   }
 }
+
+.note-property-panel .panel-header { margin-bottom: 4px; } .note-property-panel .property-list { margin-top: 4px; } .note-property-panel .property-list .empty-hint { padding: 4px 0; }
+
 </style>

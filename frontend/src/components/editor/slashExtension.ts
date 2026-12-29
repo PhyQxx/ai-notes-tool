@@ -1,5 +1,6 @@
 import { Extension } from '@tiptap/core';
 import Suggestion from '@tiptap/suggestion';
+import { PluginKey } from '@tiptap/pm/state';
 import suggestion from './suggestion';
 
 export const SlashCommand = Extension.create({
@@ -20,6 +21,7 @@ export const SlashCommand = Extension.create({
     return [
       Suggestion({
         editor: this.editor,
+        pluginKey: new PluginKey('noteSlashSuggestion'),
         ...this.options.suggestion,
         ...suggestion,
       }),

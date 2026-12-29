@@ -3,7 +3,7 @@
     <div class="auth-card">
       <!-- Logo -->
       <div class="auth-logo">
-        <div class="logo-icon">📝</div>
+        <div class="logo-icon"><el-icon><Document /></el-icon></div>
         <h1>注册账号</h1>
         <p>创建您的 AI Notes 账号</p>
       </div>
@@ -18,7 +18,7 @@
         <div class="form-group">
           <label>用户名</label>
           <div class="input-wrap">
-            <span class="input-icon">👤</span>
+            <span class="input-icon"><el-icon><User /></el-icon></span>
             <el-input
               v-model="registerForm.username"
               placeholder="请输入用户名"
@@ -31,7 +31,7 @@
         <div class="form-group">
           <label>邮箱</label>
           <div class="input-wrap">
-            <span class="input-icon">📧</span>
+            <span class="input-icon"><el-icon><Message /></el-icon></span>
             <el-input
               v-model="registerForm.email"
               placeholder="请输入邮箱"
@@ -44,7 +44,7 @@
         <div class="form-group">
           <label>密码</label>
           <div class="input-wrap">
-            <span class="input-icon">🔒</span>
+            <span class="input-icon"><el-icon><Lock /></el-icon></span>
             <el-input
               v-model="registerForm.password"
               type="password"
@@ -58,7 +58,7 @@
         <div class="form-group">
           <label>确认密码</label>
           <div class="input-wrap">
-            <span class="input-icon">🔒</span>
+            <span class="input-icon"><el-icon><Lock /></el-icon></span>
             <el-input
               v-model="registerForm.confirmPassword"
               type="password"
@@ -187,7 +187,7 @@ const handleRegister = async () => {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(135deg, #F0F3FF 0%, #E8ECFF 100%);
+  background: var(--bg-sidebar);
   position: relative;
   overflow: hidden;
 
@@ -196,7 +196,7 @@ const handleRegister = async () => {
     position: absolute;
     width: 500px;
     height: 500px;
-    background: rgba(91, 127, 255, 0.07);
+    background: rgba(51, 112, 255, 0.07);
     border-radius: 50%;
     top: -150px;
     right: -80px;
@@ -207,7 +207,7 @@ const handleRegister = async () => {
     position: absolute;
     width: 350px;
     height: 350px;
-    background: rgba(91, 127, 255, 0.05);
+    background: rgba(51, 112, 255, 0.05);
     border-radius: 50%;
     bottom: -80px;
     left: -40px;
@@ -289,7 +289,7 @@ const handleRegister = async () => {
     }
 
     &.is-focus {
-      box-shadow: 0 0 0 2px #5B7FFF, 0 0 0 4px rgba(91, 127, 255, 0.12) !important;
+      box-shadow: 0 0 0 2px var(--brand-primary), 0 0 0 4px rgba(51, 112, 255, 0.12) !important;
     }
   }
 
@@ -372,4 +372,9 @@ const handleRegister = async () => {
     }
   }
 }
+
+.auth-card { background: var(--bg-card); border: 1px solid var(--el-border-color-light); box-shadow: var(--shadow-sm); width: min(440px, calc(100vw - 32px)); }
+.auth-logo .logo-icon { display: grid; place-items: center; color: var(--brand-primary); font-size: 44px; }
+@media (max-width: 480px) { .auth-card { padding: 28px 24px; } }
+
 </style>

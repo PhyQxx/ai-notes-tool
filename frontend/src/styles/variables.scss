@@ -5,20 +5,20 @@
 
 :root {
   // ===== 1. 品牌色系统 =====
-  --brand-primary: #5B7FFF;
-  --brand-primary-light-1: #7994FF;
-  --brand-primary-light-2: #96AAFF;
-  --brand-primary-light-3: #B3C1FF;
-  --brand-primary-light-4: #D0D8FF;
-  --brand-primary-light-5: #E8ECFF;
-  --brand-primary-light-6: #F0F3FF;
-  --brand-primary-light-7: #F5F7FF;
-  --brand-primary-light-8: #FAFAFF;
-  --brand-primary-light-9: #FDFDFF;
-  --brand-primary-dark-1: #4A6BEE;
-  --brand-primary-dark-2: #3A57DD;
-  --brand-primary-bg: #F0F3FF;
-  --brand-primary-border: #D0D8FF;
+  --brand-primary: #3370FF;
+  --brand-primary-light-1: #5083FB;
+  --brand-primary-light-2: #7AA2FF;
+  --brand-primary-light-3: #A4BFFF;
+  --brand-primary-light-4: #C5D7FF;
+  --brand-primary-light-5: #DCE8FF;
+  --brand-primary-light-6: #E8F0FF;
+  --brand-primary-light-7: #F0F4FF;
+  --brand-primary-light-8: #F5F8FF;
+  --brand-primary-light-9: #F5F8FF;
+  --brand-primary-dark-1: #245BDB;
+  --brand-primary-dark-2: #1E4DB7;
+  --brand-primary-bg: #E8F0FF;
+  --brand-primary-border: #C5D7FF;
 
   // ===== 2. 辅助色 =====
   --color-success: #52c41a;
@@ -39,36 +39,36 @@
   --color-danger-bg: #fff2f0;
   --color-danger-border: #ffa39e;
 
-  --color-info: #5B7FFF;
-  --color-info-light: #F0F3FF;
-  --color-info-lighter: #D0D8FF;
-  --color-info-bg: #F0F3FF;
-  --color-info-border: #B3C1FF;
+  --color-info: #3370FF;
+  --color-info-light: #E8F0FF;
+  --color-info-lighter: #C5D7FF;
+  --color-info-bg: #E8F0FF;
+  --color-info-border: #A4BFFF;
 
   // ===== 3. 中性色 =====
-  --gray-50: #FAFAFA;
-  --gray-100: #F5F5F5;
-  --gray-200: #EEEEEE;
-  --gray-300: #E0E0E0;
+  --gray-50: #F7F8FA;
+  --gray-100: #F2F3F5;
+  --gray-200: #E8EBEF;
+  --gray-300: #DEE0E3;
   --gray-400: #BDBDBD;
   --gray-500: #9E9E9E;
   --gray-600: #757575;
   --gray-700: #616161;
   --gray-800: #424242;
-  --gray-900: #212121;
+  --gray-900: #1F2329;
 
   // ===== 4. 语义色 =====
-  --text-primary: #333333;
+  --text-primary: #1F2329;
   --text-regular: #4E5969;
-  --text-secondary: #666666;
-  --text-placeholder: #999999;
+  --text-secondary: #646A73;
+  --text-placeholder: #8F959E;
   --text-disabled: #BDBDBD;
-  --text-strong: #212121;
+  --text-strong: #1F2329;
 
-  --bg-page: #F5F7FA;
+  --bg-page: #F7F8FA;
   --bg-card: #FFFFFF;
-  --bg-white: #FFFFFF;
-  --bg-sidebar: #FFFFFF;
+  --bg-white: var(--bg-card);
+  --bg-sidebar: #F2F5FA;
   --bg-header: #FFFFFF;
   --bg-hover: #F2F3F5;
   --bg-active: #E8F3FF;
@@ -131,16 +131,16 @@
   --el-border-radius-circle: 100%;
 
   // ===== 输入框占位符 - WCAG AA 对比度合规 =====
-  --el-input-placeholder-text-color: #999999;
+  --el-input-placeholder-text-color: #8F959E;
 
   // ===== AI 辅助色 =====
-  --ai-purple: #8B5CF6;
-  --ai-purple-light: #EDE9FE;
+  --ai-purple: #6257D8;
+  --ai-purple-light: #F0EEFF;
   --ai-purple-dark: #7C3AED;
 
   // ===== 品牌色卡片阴影（带品牌微调） =====
-  --shadow-brand: 0 4px 12px rgba(91, 127, 255, 0.08);
-  --shadow-brand-hover: 0 6px 16px rgba(91, 127, 255, 0.12);
+  --shadow-brand: 0 4px 12px rgba(51, 112, 255, 0.08);
+  --shadow-brand-hover: 0 6px 16px rgba(51, 112, 255, 0.12);
 
   // ===== 6. 字体层级 =====
   --font-size-h1: 28px;
@@ -174,15 +174,15 @@
 
   // ===== 8. 圆角规范 =====
   --radius-sm: 4px;
-  --radius-md: 8px;
-  --radius-lg: 12px;
-  --radius-xl: 16px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
   --radius-full: 9999px;
 
   // ===== 9. 阴影层级 =====
   --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.04);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
-  --shadow-md: 0 4px 12px rgba(91, 127, 255, 0.08);
+  --shadow-md: 0 2px 8px rgba(31, 35, 41, 0.05);
   --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.04);
   --shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 
@@ -201,6 +201,14 @@
   --ease-out: cubic-bezier(0, 0, 0.2, 1);
   --ease-in-out: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  // 兼容现有视图的语义别名。
+  --border: var(--el-border-color);
+  --hover-bg: var(--bg-hover);
+  --active-bg: var(--brand-primary-bg);
+  --primary-color: var(--brand-primary);
+  --nt-font-size-body: var(--font-size-body);
+  --workspace-header-height: 56px;
 
   // ===== 11. 统一别名 (nt-* = notes-tool 专用，与 el-* 兼容) =====
   --nt-bg-elevated: var(--bg-card);
@@ -249,9 +257,9 @@ html.dark {
   color-scheme: dark;
 
   // 品牌色 - 暗色模式
-  --brand-primary: #7994FF;
+  --brand-primary: #5083FB;
   --brand-primary-light-1: #6A85EE;
-  --brand-primary-light-2: #5B7FFF;
+  --brand-primary-light-2: #3370FF;
   --brand-primary-light-3: #4C6FDD;
   --brand-primary-light-4: #3D5FCC;
   --brand-primary-light-5: #2E4FBB;
@@ -261,8 +269,15 @@ html.dark {
   --brand-primary-light-9: #0A1933;
   --brand-primary-dark-1: #8BA2FF;
   --brand-primary-dark-2: #9DB0FF;
-  --brand-primary-bg: rgba(91, 127, 255, 0.1);
-  --brand-primary-border: rgba(91, 127, 255, 0.25);
+  --brand-primary-bg: rgba(51, 112, 255, 0.1);
+  --brand-primary-border: rgba(51, 112, 255, 0.25);
+
+  --text-strong: #F0F2F5;
+  --ai-purple: #A6A0FF;
+  --ai-purple-light: #302A48;
+  --ai-purple-dark: #C4BFFF;
+  --card-hover: #252D3A;
+  --card-selected: #263957;
 
   // 辅助色 - 暗色模式
   --color-success: #73d13d;
@@ -283,11 +298,11 @@ html.dark {
   --color-danger-bg: #2a1215;
   --color-danger-border: #cf1322;
 
-  --color-info: #7994FF;
-  --color-info-light: rgba(91, 127, 255, 0.1);
-  --color-info-lighter: rgba(91, 127, 255, 0.25);
-  --color-info-bg: rgba(91, 127, 255, 0.1);
-  --color-info-border: rgba(91, 127, 255, 0.35);
+  --color-info: #5083FB;
+  --color-info-light: rgba(51, 112, 255, 0.1);
+  --color-info-lighter: rgba(51, 112, 255, 0.25);
+  --color-info-bg: rgba(51, 112, 255, 0.1);
+  --color-info-border: rgba(51, 112, 255, 0.35);
 
   // 中性色 - 暗色模式（与控制台风格统一）
   --gray-50: #1A1A1A;
@@ -313,7 +328,7 @@ html.dark {
   --bg-sidebar: #141414;
   --bg-header: #181818;
   --bg-hover: #252525;
-  --bg-active: rgba(91, 127, 255, 0.15);
+  --bg-active: rgba(51, 112, 255, 0.15);
   --bg-overlay: rgba(0, 0, 0, 0.7);
 
   // Element Plus 暗色覆盖（与控制台风格统一）

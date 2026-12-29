@@ -501,4 +501,7 @@ onMounted(async () => {
     }
   }
 }
+
+.space-detail-view .page-header { padding: 4px 0 20px; } @media (max-width: 768px) { .space-detail-view .content-container { display: flex; flex-direction: column; } }
+
 </style>

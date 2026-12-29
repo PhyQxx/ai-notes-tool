@@ -1,30 +1,22 @@
 <template>
-  <el-drawer
-    v-model="visible"
-    title="AI助手"
-    direction="rtl"
-    size="600px"
-    :close-on-click-modal="false"
-  >
-    <template #header>
-      <div class="assistant-header">
-        <span class="header-title">AI助手</span>
-        <el-button text @click="handleClose">
-          <el-icon><Close /></el-icon>
-        </el-button>
-      </div>
-    </template>
+  <button v-if="visible" class="assistant-backdrop" aria-label="关闭 AI 助手" @click="handleClose" />
+  <aside v-show="visible" class="assistant-panel" aria-label="AI 助手">
+    <header class="assistant-header">
+      <span class="header-title"><el-icon><MagicStick /></el-icon> AI 助手</span>
+      <el-button text circle aria-label="关闭 AI 助手" @click="handleClose"><el-icon><Close /></el-icon></el-button>
+    </header>
 
-    <div class="assistant-content">
+    <div v-if="visible" class="assistant-content">
       <el-tabs v-model="activeTab" class="assistant-tabs" style="width: 100%">
         <!-- AI 对话页签 -->
         <el-tab-pane label="AI 对话" name="chat">
           <div class="chat-tab-content">
             <!-- 对话列表侧边栏 -->
-            <div class="conversation-sidebar">
-              <el-button type="primary" size="small" style="width:100%" @click="handleNewConversation">
-                + 新对话
-              </el-button>
+            <div class="conversation-controls">
+              <el-button size="small" :aria-expanded="showHistory" @click="showHistory = !showHistory"><el-icon><Clock /></el-icon> 对话历史</el-button>
+              <el-button size="small" type="primary" plain @click="handleNewConversation"><el-icon><Plus /></el-icon> 新对话</el-button>
+            </div>
+            <div v-if="showHistory" class="conversation-sidebar">
               <div class="conversation-list">
                 <div
                   v-for="conv in aiStore.conversations"
@@ -75,9 +67,14 @@
               </div>
 
               <!-- 对话区域 -->
-              <div class="chat-area">
-                <div ref="chatContainer" class="chat-messages">
-                  <el-empty v-if="displayMessages.length === 0 && !aiStore.isStreaming" description="开始新对话" :image-size="60" />
+              <div ref="chatContainer" class="chat-area">
+                <div class="chat-messages">
+                  <div v-if="quickResult" class="quick-result">
+                    <div class="quick-result-header">AI 生成结果 <el-button size="small" text @click="quickResult = ''">清除</el-button></div>
+                    <div class="quick-result-text">{{ quickResult }}</div>
+                    <el-button size="small" type="primary" link @click="emit('insert', quickResult)">插入笔记</el-button>
+                  </div>
+                  <el-empty v-if="displayMessages.length === 0 && !aiStore.isStreaming && !quickResult" description="试试总结当前笔记，或向 AI 提问" :image-size="68" />
                   <div
                     v-for="(msg, index) in displayMessages"
                     :key="index"
@@ -108,7 +105,7 @@
                   v-model="inputMessage"
                   type="textarea"
                   :rows="3"
-                  placeholder="输入问题，按 Enter 发送，Shift + Enter 换行"
+                  placeholder="向 AI 提问（Enter 发送）"
                   @keydown="handleKeyDown"
                 />
                 <div class="input-actions">
@@ -136,38 +133,16 @@
 
         <!-- AI 建议页签 -->
         <el-tab-pane label="智能建议" name="suggestion">
-          <!-- ... (existing suggestion content) ... -->
-        </el-tab-pane>
-
-        <!-- 知识审计页签 -->
-        <el-tab-pane label="知识审计" name="audit">
-          <div class="audit-tab-content">
-            <div class="audit-header">
-              <h4>知识冲突与重复检测</h4>
-              <p class="audit-hint">AI 将扫描您的笔记，发现潜在的逻辑矛盾或过度重复的内容。</p>
-              <el-button type="primary" @click="handleRunAudit" :loading="loadingAudit">
-                <el-icon><Search /></el-icon> 开始全局审计
-              </el-button>
-            </div>
-
-            <div v-loading="loadingAudit" class="audit-results">
-              <el-empty v-if="auditResults.length === 0 && !loadingAudit" description="暂无审计发现" />
-              <div
-                v-for="(res, index) in auditResults"
-                :key="index"
-                class="audit-item"
-              >
-                <div class="audit-pair">
-                  <span class="note-link" @click="handleOpenNote(res.noteA.id)">{{ res.noteA.title }}</span>
-                  <el-icon><Switch /></el-icon>
-                  <span class="note-link" @click="handleOpenNote(res.noteB.id)">{{ res.noteB.title }}</span>
-                </div>
-                <div class="audit-analysis">
-                  <div class="analysis-label">AI 分析建议：</div>
-                  <p>{{ res.analysis }}</p>
-                </div>
+          <div class="suggestion-tab-content">
+            <div class="suggestion-header"><h4>关联笔记</h4><p class="suggestion-hint">发现与当前笔记相关的知识。</p></div>
+            <div v-loading="loadingSuggestions" class="suggestion-list">
+              <el-empty v-if="!suggestedNotes.length && !loadingSuggestions" description="暂无关联建议" :image-size="60" />
+              <div v-for="note in suggestedNotes" :key="note.id" class="suggested-note-item" role="button" tabindex="0" @click="handleOpenNote(note.id)" @keydown.enter="handleOpenNote(note.id)">
+                <div class="note-info"><span class="note-title">{{ note.title || '未命名笔记' }}</span><div class="note-tags"><el-tag v-for="tag in note.tags || []" :key="tag" size="small">{{ tag }}</el-tag></div></div>
+                <el-icon><ArrowRight /></el-icon>
               </div>
             </div>
+            <div class="suggestion-actions"><el-button :loading="loadingSuggestions" @click="fetchSuggestions">刷新建议</el-button></div>
           </div>
         </el-tab-pane>
 
@@ -202,6 +177,7 @@
             </div>
           </div>
         </el-tab-pane>
+
       </el-tabs>
     </div>
 
@@ -214,24 +190,25 @@
       <div class="context-menu-item" @click="handleRenameConversation">重命名</div>
       <div class="context-menu-item danger" @click="handleDeleteFromMenu">删除</div>
     </div>
-  </el-drawer>
+  </aside>
 </template>
 
 <script setup lang="ts">
-import { ref, computed, watch, nextTick, onMounted } from 'vue';
+import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue';
 import { useRouter } from 'vue-router';
 import { ElMessage, ElMessageBox } from 'element-plus';
-import { Close, Promotion, Delete, ArrowRight } from '@element-plus/icons-vue';
+import { Close, Promotion, Delete, ArrowRight, MagicStick, Clock, Plus, Search, Switch } from '@element-plus/icons-vue';
 import { useAIStore } from '@/stores/ai';
 import { useNoteStore } from '@/stores/note';
 import AIProviderSelect from './AIProviderSelect.vue';
 import type { AIConversation, AIChatMessage } from '@/types';
-import { suggestRelations } from '@/api/ai';
+import { suggestRelations, extractTasks } from '@/api/ai';
 import { getToken } from '@/utils/storage';
 
 const props = defineProps<{
   visible: boolean;
   noteId?: number;
+  noteContent?: string;
 }>();
 
 const emit = defineEmits<{
@@ -249,6 +226,8 @@ const visible = computed({
 });
 
 const inputMessage = ref('');
+const showHistory = ref(false);
+const quickResult = ref('');
 const chatContainer = ref<HTMLElement>();
 let abortController: AbortController | null = null;
 
@@ -259,10 +238,11 @@ const contextMenuY = ref(0);
 const contextMenuTarget = ref<AIConversation | null>(null);
 
 const quickActions = ref([
-  { type: 'summarize', label: '📝 摘要', loading: false },
-  { type: 'optimize', label: '✨ 优化', loading: false },
-  { type: 'expand', label: '📖 续写', loading: false },
-  { type: 'rewrite', label: '🔄 改写', loading: false }
+  { type: 'summarize', label: '总结全文', loading: false },
+  { type: 'tasks', label: '提炼待办', loading: false },
+  { type: 'optimize', label: '润色文本', loading: false },
+  { type: 'expand', label: '扩写', loading: false },
+  { type: 'rewrite', label: '改写', loading: false }
 ]);
 
 const activeTab = ref('chat');
@@ -290,11 +270,14 @@ const displayMessages = computed(() => {
 
 const handleNewConversation = () => {
   aiStore.newConversation();
+  quickResult.value = '';
+  showHistory.value = false;
 };
 
 const handleSelectConversation = async (conv: AIConversation) => {
   try {
     await aiStore.fetchConversation(conv.id);
+    showHistory.value = false;
     await nextTick();
     scrollToBottom();
   } catch (e) {
@@ -368,30 +351,20 @@ const handleClearContext = async () => {
 };
 
 const handleQuickAction = async (type: string) => {
-  if (!noteStore.currentNote) {
-    ElMessage.warning('请先选择笔记');
+  if (!props.noteId || noteStore.currentNote?.id !== props.noteId) {
+    ElMessage.warning('请先保存当前笔记');
     return;
   }
   const action = quickActions.value.find(a => a.type === type);
   if (action) {
     action.loading = true;
     try {
-      const content = await aiStore.generateContent(
-        type as any,
-        noteStore.currentNote.content,
-        noteStore.currentNote.id
-      );
-      if (!aiStore.currentConversation) {
-        aiStore.currentConversation = {
-          id: Date.now(),
-          aiProvider: aiStore.config.provider,
-          aiModel: aiStore.config.model,
-          title: content.substring(0, 50),
-          messages: [{ role: 'assistant', content }],
-          createdAt: new Date().toISOString(),
-          updatedAt: new Date().toISOString()
-        };
-      }
+      const selectedNote = noteStore.currentNote;
+      const sourceContent = props.noteContent ?? selectedNote.content;
+      const content = type === 'tasks'
+        ? (await extractTasks(sourceContent)).map(task => '- ' + task).join('\n')
+        : await aiStore.generateContent(type as 'summarize' | 'optimize' | 'expand' | 'rewrite', sourceContent, selectedNote.id);
+      quickResult.value = content || '暂无生成结果';
       await nextTick();
       scrollToBottom();
     } catch (error) {
@@ -403,7 +376,7 @@ const handleQuickAction = async (type: string) => {
 };
 
 const handleSend = async () => {
-  if (!inputMessage.value.trim()) return;
+  if (!inputMessage.value.trim() || aiStore.isStreaming) return;
   const content = inputMessage.value.trim();
   inputMessage.value = '';
   try {
@@ -420,7 +393,7 @@ const handleSend = async () => {
 };
 
 const handleKeyDown = (e: KeyboardEvent) => {
-  if (e.key === 'Enter' && !e.shiftKey) {
+  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
     e.preventDefault();
     handleSend();
   }
@@ -473,10 +446,20 @@ watch(activeTab, (val) => {
   }
 });
 
-// 点击其他地方关闭右键菜单
-if (typeof document !== 'undefined') {
-  document.addEventListener('click', () => { contextMenuVisible.value = false; });
-}
+// 面板卸载时移除全局监听，避免重复注册。
+const dismissMenu = () => { contextMenuVisible.value = false; };
+const dismissOnEscape = (event: KeyboardEvent) => {
+  if (event.key === 'Escape' && visible.value) handleClose();
+};
+onMounted(() => {
+  document.addEventListener('click', dismissMenu);
+  document.addEventListener('keydown', dismissOnEscape);
+});
+onBeforeUnmount(() => {
+  document.removeEventListener('click', dismissMenu);
+  document.removeEventListener('keydown', dismissOnEscape);
+  abortController?.abort();
+});
 </script>
 
 <style scoped lang="scss">
@@ -770,4 +753,30 @@ if (typeof document !== 'undefined') {
   0%, 50% { opacity: 1; }
   51%, 100% { opacity: 0; }
 }
+
+/* 可折叠的文档侧栏，窄屏使用覆盖式面板。 */
+.assistant-backdrop { display: none; }
+.assistant-panel {
+  flex: 0 0 clamp(320px, 27vw, 400px); min-width: 0; min-height: 0;
+  display: flex; flex-direction: column; background: var(--bg-card);
+  border-left: 1px solid var(--el-border-color-light);
+  padding: 0 16px 16px; overflow: hidden;
+  .assistant-header { min-height: 56px; flex-shrink: 0; border-bottom: 1px solid var(--el-border-color-light);
+    .header-title { display: flex; align-items: center; gap: 8px; font-size: 18px; font-weight: 650; color: var(--text-strong); .el-icon { color: var(--brand-primary); } }
+  }
+  .assistant-content { height: auto; flex: 1; min-height: 0; min-width: 0; }
+  .assistant-tabs { min-height: 0; :deep(.el-tabs__header) { margin-bottom: 12px; } :deep(.el-tabs__item) { padding-inline: 10px; font-size: 13px; } }
+  .chat-tab-content { flex-direction: column; gap: 8px; }
+  .conversation-controls { display: flex; gap: 8px; justify-content: space-between; flex-shrink: 0; }
+  .conversation-sidebar { width: auto; min-width: 0; max-height: 180px; flex-shrink: 0; border: 1px solid var(--el-border-color-light); border-radius: 6px; padding: 4px; }
+  .main-area { min-height: 0; flex: 1; .context-info-bar { gap: 4px; flex-wrap: wrap; } .quick-actions { gap: 6px; margin-bottom: 8px; :deep(.el-button) { margin-left: 0; } } .chat-area { border: 0; padding: 8px 0; background: var(--bg-card); min-height: 60px; } .message-text { max-width: 100% !important; } .message.assistant .message-text { background: var(--bg-page); } .input-area { flex-shrink: 0; :deep(.el-textarea__inner:focus) { box-shadow: 0 0 0 1px var(--brand-primary) inset; } } }
+  .quick-result { background: var(--bg-page); border-radius: 8px; padding: 12px; margin-bottom: 12px; }
+  .quick-result-header { display: flex; align-items: center; justify-content: space-between; font-weight: 600; color: var(--text-strong); }
+  .quick-result-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.7; margin: 8px 0; }
+}
+@media (max-width: 1100px) {
+  .assistant-backdrop { display: block; position: fixed; inset: 0; z-index: 1100; border: 0; background: var(--bg-overlay); }
+  .assistant-panel { position: fixed; z-index: 1101; right: 0; top: 0; bottom: 0; width: min(420px, 100vw); }
+}
+
 </style>

@@ -166,4 +166,7 @@ onMounted(loadCanvases);
     }
   }
 }
+
+.canvas-list-view .canvas-card { border-radius: 8px; box-shadow: none; &:hover { border-color: var(--brand-primary-border); box-shadow: none; } } .canvas-list-view .canvas-card .canvas-preview { background: var(--brand-primary-bg); color: var(--brand-primary); }
+
 </style>

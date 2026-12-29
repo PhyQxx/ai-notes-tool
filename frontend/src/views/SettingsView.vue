@@ -646,4 +646,7 @@ onMounted(async () => {
     }
   }
 }
+
+.settings-view { max-width: 1080px; margin-inline: auto; } .settings-view .settings-card { border-radius: 8px; box-shadow: none; }
+
 </style>

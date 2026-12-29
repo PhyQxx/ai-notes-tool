@@ -1,5 +1,5 @@
 <template>
-  <el-tree
+  <el-tree class="folder-tree"
     ref="treeRef"
     :data="folders"
     :props="treeProps"
@@ -18,7 +18,7 @@
     </template>
     <template #default="{ node, data }">
       <div class="custom-tree-node">
-        <span class="node-label">{{ node.label }}</span>
+        <span class="node-label"><el-icon><Folder /></el-icon><span>{{ node.label }}</span></span>
         <span class="node-actions" @click.stop>
           <el-dropdown trigger="click" @command="(cmd: string) => handleCommand(cmd, data)">
             <el-icon size="16">
@@ -245,4 +245,10 @@ defineExpose({
     color: var(--text-placeholder);
   }
 }
+
+.folder-tree { background: transparent; }
+:deep(.el-tree-node__content) { height: 34px; border-radius: 6px; }
+:deep(.el-tree-node.is-current > .el-tree-node__content) { background: var(--brand-primary-bg); color: var(--brand-primary); }
+.custom-tree-node .node-label { display: flex; align-items: center; gap: 8px; min-width: 0; span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } }
+
 </style>

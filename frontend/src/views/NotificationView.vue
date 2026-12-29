@@ -203,4 +203,7 @@ onMounted(() => {
     justify-content: center;
   }
 }
+
+.notification-view .page-header { flex-wrap: wrap; gap: 12px; } .notification-view .notification-item { border: 1px solid var(--el-border-color-light); &:hover { box-shadow: none; border-color: var(--brand-primary-border); } }
+
 </style>

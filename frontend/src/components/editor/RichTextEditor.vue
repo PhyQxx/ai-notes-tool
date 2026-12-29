@@ -7,7 +7,6 @@
             :type="isActive('bold') ? 'primary' : ''"
             @click="editor?.chain().focus().toggleBold().run()"
           >
-            <el-icon><Calendar /></el-icon>
             B
           </el-button>
         </el-tooltip>
@@ -16,7 +15,6 @@
             :type="isActive('italic') ? 'primary' : ''"
             @click="editor?.chain().focus().toggleItalic().run()"
           >
-            <el-icon><Calendar /></el-icon>
             I
           </el-button>
         </el-tooltip>
@@ -25,7 +23,6 @@
             :type="isActive('underline') ? 'primary' : ''"
             @click="editor?.chain().focus().toggleUnderline().run()"
           >
-            <el-icon><Calendar /></el-icon>
             U
           </el-button>
         </el-tooltip>
@@ -34,7 +31,6 @@
             :type="isActive('strike') ? 'primary' : ''"
             @click="editor?.chain().focus().toggleStrike().run()"
           >
-            <el-icon><Calendar /></el-icon>
             S
           </el-button>
         </el-tooltip>
@@ -220,7 +216,6 @@
 import { ref, watch, onBeforeUnmount, onMounted, computed } from 'vue';
 import { ElMessage, ElMessageBox } from 'element-plus';
 import {
-  Calendar,
   List,
   Operation,
   DArrowLeft,
@@ -268,7 +263,7 @@ const emit = defineEmits<{
 const authStore = useAuthStore();
 const router = useRouter();
 const ydoc = new Y.Doc();
-let provider: YjsProvider | null = null;
+const provider = props.noteId && Number.isFinite(props.noteId) ? new YjsProvider(props.noteId, ydoc) : null;
 
 const isSaving = ref(false);
 const isOffline = ref(!navigator.onLine);
@@ -300,22 +295,27 @@ const editor = useEditor({
     Collaboration.configure({
       document: ydoc,
     }),
-    CollaborationCursor.configure({
-      provider: provider,
+    ...(provider ? [CollaborationCursor.configure({
+      provider,
       user: {
         name: authStore.user?.nickname || authStore.user?.username || '匿名用户',
         color: '#' + Math.floor(Math.random() * 16777215).toString(16),
       },
-    }),
+    })] : []),
     SlashCommand,
     NoteLink,
   ],
+  onCreate: ({ editor }) => {
+    // Collaboration initializes an empty fragment before the loaded HTML is rendered.
+    // Only hydrate an empty editor; never overwrite already-synchronized content.
+    if (editor.isEmpty && props.modelValue) editor.commands.setContent(props.modelValue, false);
+  },
   onUpdate: ({ editor }) => {
     emit('update:modelValue', editor.getHTML());
   },
   editorProps: {
     attributes: {
-      style: `height: ${props.height || 'calc(100vh - 180px)'}; overflow-y: auto;`,
+      style: 'min-height: 100%; overflow-wrap: anywhere;',
     },
     handleDrop: (view, event, slice, moved) => {
       if (!moved && event.dataTransfer && event.dataTransfer.files && event.dataTransfer.files[0]) {
@@ -406,16 +406,6 @@ const compressImage = (file: File): Promise<File> => {
 };
 
 onMounted(() => {
-  if (props.noteId) {
-    provider = new YjsProvider(props.noteId, ydoc);
-    // After provider is initialized, update the extension
-    editor.value?.extensionManager.extensions.forEach(extension => {
-      if (extension.name === 'collaborationCursor') {
-        extension.options.provider = provider;
-      }
-    });
-  }
-
   window.addEventListener('tiptap-insert-image', handleInsertImage);
   window.addEventListener('tiptap-ai-summarize', handleAISummarize);
   window.addEventListener('tiptap-ai-extract-tasks', handleAIExtractTasks);
@@ -430,6 +420,8 @@ onBeforeUnmount(() => {
   window.removeEventListener('tiptap-ai-ocr', handleAIOCR);
   window.removeEventListener('ai:insert-content', handleAIInsert);
   editor.value?.destroy();
+  provider?.destroy();
+  ydoc.destroy();
 });
 
 const handleAIInsert = (e: any) => {
@@ -788,4 +780,12 @@ onBeforeUnmount(() => {
     .el-icon { color: var(--el-color-warning); }
   }
 }
+
+.rich-text-editor { height: 100%; min-height: 0;
+  .toolbar { padding: 6px 16px; gap: 6px; flex-shrink: 0; border-color: var(--el-border-color-light); }
+  .toolbar :deep(.el-button) { height: 30px; padding: 4px 9px; }
+  .editor-content { overflow-y: auto; min-height: 0; :deep(.ProseMirror) { padding: 24px 32px; font-size: 15px; line-height: 1.8; h2 { font-size: 22px; border-left: 3px solid var(--brand-primary); padding-left: 10px; margin-top: 28px; } } }
+}
+@media (max-width: 768px) { .rich-text-editor .editor-content :deep(.ProseMirror) { padding: 16px; } }
+
 </style>

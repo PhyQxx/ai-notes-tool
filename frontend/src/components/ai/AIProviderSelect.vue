@@ -1,14 +1,8 @@
 <template>
   <div class="ai-provider-select">
-    <el-radio-group v-model="selectedProvider" size="default" @change="handleProviderChange">
-      <el-radio-button
-        v-for="provider in providers"
-        :key="provider.name"
-        :value="provider.name"
-      >
-        {{ provider.label }}
-      </el-radio-button>
-    </el-radio-group>
+    <el-select v-model="selectedProvider" placeholder="选择模型服务" size="default" @change="handleProviderChange" aria-label="模型服务">
+      <el-option v-for="provider in providers" :key="provider.name" :value="provider.name" :label="provider.displayName || provider.name" />
+    </el-select>
 
     <el-select
       v-model="selectedModel"
@@ -17,7 +11,7 @@
       filterable
       allow-create
       default-first-option
-      style="width: 100%; margin-top: 12px"
+      aria-label="模型名称"
       @change="handleModelChange"
     >
       <el-option
@@ -67,17 +61,20 @@ const getModelDisplayName = (model: string): string => {
 const providers = ref<AIProviderInfo[]>([
   {
     name: 'deepseek',
-    label: 'DeepSeek',
+    displayName: 'DeepSeek',
+    defaultModel: 'deepseek-chat',
     models: ['deepseek-chat', 'deepseek-coder', 'deepseek-reasoner']
   },
   {
     name: 'glm',
-    label: 'GLM',
+    displayName: 'GLM',
+    defaultModel: 'glm-4',
     models: ['glm-4', 'glm-4-flash', 'glm-3-turbo']
   },
   {
     name: 'minimax',
-    label: 'MiniMax',
+    displayName: 'MiniMax',
+    defaultModel: 'MiniMax-M2.7',
     models: ['MiniMax-M2.7']
   }
 ]);
@@ -126,20 +123,7 @@ onMounted(async () => {
 </script>
 
 <style scoped lang="scss">
-.ai-provider-select {
-  width: 100%;
-
-  .el-radio-group {
-    width: 100%;
-    display: flex;
-
-    :deep(.el-radio-button) {
-      flex: 1;
-
-      .el-radio-button__inner {
-        width: 100%;
-      }
-    }
-  }
-}
+.ai-provider-select { width: 100%; display: grid; grid-template-columns: minmax(88px, 0.85fr) minmax(120px, 1.15fr); gap: 8px; }
+.ai-provider-select :deep(.el-select) { width: 100%; min-width: 0; }
+@media (max-width: 420px) { .ai-provider-select { grid-template-columns: 1fr; } }
 </style>

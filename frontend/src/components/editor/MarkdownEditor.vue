@@ -442,4 +442,13 @@ watch(() => themeStore.mode, () => {
     .el-icon { color: var(--el-color-warning); }
   }
 }
+
+.markdown-editor-wrapper { min-height: 0; height: 100%; .markdown-editor { height: 100% !important; } }
+:deep(.vditor) { border: 0; border-radius: 0; background: var(--bg-card); }
+:deep(.vditor-toolbar) { background: var(--bg-card); border-bottom: 1px solid var(--el-border-color-light); padding: 5px 16px; }
+:deep(.vditor-reset) { font-family: inherit; font-size: 15px; line-height: 1.8; color: var(--text-primary); }
+:deep(.vditor-wysiwyg pre.vditor-reset) { padding: 22px 32px !important; }
+:deep(.vditor-reset h2) { font-size: 22px; border-left: 3px solid var(--brand-primary); padding-left: 10px; border-bottom: 0; margin-top: 28px; }
+@media (max-width: 768px) { :deep(.vditor-wysiwyg pre.vditor-reset) { padding: 16px !important; } }
+
 </style>

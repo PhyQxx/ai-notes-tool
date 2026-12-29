@@ -1,8 +1,8 @@
 <template>
   <div class="home-view">
     <div class="welcome-section">
-      <h2>欢迎回来，{{ user?.nickname || '用户' }}！</h2>
-      <p>开始记录您的想法和灵感</p>
+      <div><div class="workspace-eyebrow">我的工作台</div><h2>欢迎回来，{{ user?.nickname || '用户' }}！</h2><p>整理知识，记录灵感，继续你的工作。</p></div>
+      <el-button type="primary" @click="router.push('/notes/new')"><el-icon><Plus /></el-icon> 新建笔记</el-button>
     </div>
 
     <div class="stats-grid">
@@ -111,7 +111,7 @@
                 <el-icon v-if="note.isTop" color="#409eff"><Top /></el-icon>
               </div>
             </div>
-            <p class="note-preview">{{ note.content.substring(0, 100) }}...</p>
+            <p class="note-preview">{{ notePreview(note.content) }}</p>
             <div class="note-meta">
               <span class="note-time">{{ formatDate(note.updatedAt) }}</span>
               <div class="note-tags" v-if="note.tags && note.tags.length > 0">
@@ -146,7 +146,7 @@
             <div class="note-header">
               <h4 class="note-title">{{ note.title || '无标题' }}</h4>
             </div>
-            <p class="note-preview">{{ note.content.substring(0, 100) }}...</p>
+            <p class="note-preview">{{ notePreview(note.content) }}</p>
             <div class="note-meta">
               <span class="note-time">{{ formatDate(note.updatedAt) }}</span>
               <div class="note-tags" v-if="note.tags && note.tags.length > 0">
@@ -161,6 +161,7 @@
 </template>
 
 <script setup lang="ts">
+import { notePreview } from '@/utils/notePreview';
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 
@@ -490,4 +491,18 @@ const handleHomeScroll = () => {
     }
   }
 }
+
+.home-view { max-width: 1280px; }
+.home-view .welcome-section {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  background: var(--bg-card); border: 1px solid var(--el-border-color-light); border-radius: 8px; padding: 24px;
+  &::before, &::after { display: none; }
+  .workspace-eyebrow { color: var(--brand-primary); font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+  h2 { color: var(--text-strong); font-size: 26px; }
+  p { color: var(--text-secondary); font-size: 14px; }
+}
+.home-view .stats-grid { gap: 12px; .stat-card { padding: 16px; &:hover { transform: none; box-shadow: none; } .stat-content .stat-icon { width: 44px; height: 44px; } } }
+.home-view :deep(.el-card:hover) { border-color: var(--brand-primary-border); box-shadow: none; }
+@media (max-width: 640px) { .home-view .stats-grid { grid-template-columns: 1fr; } .home-view .welcome-section { padding: 16px; } }
+
 </style>
